@@ -19,10 +19,12 @@ function redact(s) {
 
 let names = [];
 try { names = readdirSync('/input').filter((f) => f.endsWith('.in')); } catch {}
+// latin1 keeps every byte 1:1 (patterns are ASCII-only), so output is
+// byte-for-byte identical while skipping UTF-8 decode/encode work.
 if (names.length) {
-  const text = readFileSync('/input/' + names[0], 'utf8');
+  const text = readFileSync('/input/' + names[0], 'latin1');
   mkdirSync('/output', { recursive: true });
-  writeFileSync('/output/' + names[0].slice(0, -3) + '.out', redact(text));
+  writeFileSync('/output/' + names[0].slice(0, -3) + '.out', redact(text), 'latin1');
 } else {
-  process.stdout.write(redact(readFileSync(0, 'utf8')));
+  process.stdout.write(Buffer.from(redact(readFileSync(0, 'latin1')), 'latin1'));
 }
